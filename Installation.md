@@ -1,16 +1,62 @@
 # Installation
 
-## CLI Tool
+## Download a Binary (no Go required)
 
-### From Go (recommended)
+Pre-built binaries are available for macOS, Linux, and Windows on the [Releases page](https://github.com/wricardo/gqlcli/releases/latest).
+
+### macOS
+
+**Apple Silicon (M1/M2/M3):**
+```bash
+curl -L https://github.com/wricardo/gqlcli/releases/latest/download/gqlcli_darwin_arm64.tar.gz | tar xz
+sudo mv gqlcli /usr/local/bin/
+```
+
+**Intel:**
+```bash
+curl -L https://github.com/wricardo/gqlcli/releases/latest/download/gqlcli_darwin_amd64.tar.gz | tar xz
+sudo mv gqlcli /usr/local/bin/
+```
+
+### Linux
+
+**x86_64:**
+```bash
+curl -L https://github.com/wricardo/gqlcli/releases/latest/download/gqlcli_linux_amd64.tar.gz | tar xz
+sudo mv gqlcli /usr/local/bin/
+```
+
+**ARM64:**
+```bash
+curl -L https://github.com/wricardo/gqlcli/releases/latest/download/gqlcli_linux_arm64.tar.gz | tar xz
+sudo mv gqlcli /usr/local/bin/
+```
+
+### Windows
+
+Download `gqlcli_windows_amd64.zip` from the [Releases page](https://github.com/wricardo/gqlcli/releases/latest), extract it, and move `gqlcli.exe` to a directory in your `PATH`.
+
+### Verify
+
+```bash
+gqlcli --help
+```
+
+---
+
+## Install with Go
+
+If you have Go 1.20+ installed:
 
 ```bash
 go install github.com/wricardo/gqlcli/cmd/gqlcli@latest
 ```
 
-Requires Go 1.20+. The binary is installed to `$GOPATH/bin` or `$HOME/go/bin`.
+The binary is installed to `$GOPATH/bin` or `$HOME/go/bin`. Make sure that directory is in your `PATH`.
 
-### From Source
+---
+
+## Build from Source
 
 ```bash
 git clone https://github.com/wricardo/gqlcli.git
@@ -20,11 +66,15 @@ make install
 
 The `install` target builds and copies the binary to `$GOPATH/bin`.
 
-### Verify Installation
+Other useful targets:
 
 ```bash
-gqlcli --help
+make build    # Build to ./bin/gqlcli
+make dev      # Build and run tests
+make help     # List all targets
 ```
+
+---
 
 ## As a Go Library
 
@@ -32,40 +82,22 @@ gqlcli --help
 go get github.com/wricardo/gqlcli
 ```
 
-Then import in your code:
+Then import:
 
 ```go
 import gqlcli "github.com/wricardo/gqlcli/pkg"
 ```
 
-## Requirements
+For usage examples, see [[Library-HTTP-Mode]] and [[Library-Inline-Mode]].
 
-- Go 1.20 or later
-- For the CLI: a running GraphQL endpoint (default: `http://localhost:8080/graphql`)
-- For inline mode: a [gqlgen](https://gqlgen.com) schema in your project
-
-## Building from Source
-
-```bash
-git clone https://github.com/wricardo/gqlcli.git
-cd gqlcli
-
-# Build binary to ./bin/gqlcli
-make build
-
-# Build and run tests
-make dev
-
-# View all Makefile targets
-make help
-```
+---
 
 ## Updating
 
 ```bash
-# Re-run install to get the latest version
+# Binary: re-download from the Releases page, or:
 go install github.com/wricardo/gqlcli/cmd/gqlcli@latest
 
-# Or from source
+# From source:
 cd gqlcli && git pull && make install
 ```
