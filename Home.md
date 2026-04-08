@@ -45,6 +45,10 @@ For full installation options, see [[Installation]].
 - [[Library-Inline-Mode]] — Build a GraphQL-native CLI that runs in-process (no HTTP server)
 - [[Example-Application]] — Complete working example: book management CLI with gqlgen
 
+### Reference
+- [[Architecture]] — Package structure and core components
+- [[Error-Handling]] — Rich error messages and schema hints
+
 ## Why gqlcli?
 
 ### For CLI Users
