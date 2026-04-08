@@ -1,0 +1,219 @@
+# CLI Usage
+
+`gqlcli` is a command-line client for any GraphQL API. It connects over HTTP and lets you discover operations, execute queries and mutations, and explore the schema.
+
+## Connecting to a Server
+
+By default, `gqlcli` connects to `http://localhost:8080/graphql`.
+
+```bash
+# Use the default URL
+gqlcli queries
+
+# Override URL with a flag
+gqlcli queries --url https://api.example.com/graphql
+
+# Override URL with an env var
+export GRAPHQL_URL=https://api.example.com/graphql
+gqlcli queries
+```
+
+For managing multiple environments, see [[Configuration]].
+
+## Discovering Operations
+
+Before running queries, use the discovery commands to understand what the schema offers:
+
+```bash
+# List all Query fields
+gqlcli queries
+
+# List with field descriptions
+gqlcli queries --desc
+
+# List with argument types
+gqlcli queries --args
+
+# Filter by name (case-insensitive substring match)
+gqlcli queries --filter user
+gqlcli mutations --filter campaign
+```
+
+These commands show the schema's root `Query` and `Mutation` fields without needing to know the schema upfront.
+
+## Executing Queries
+
+### Inline Query
+
+```bash
+gqlcli query --query "{ users { id name email } }"
+
+# Shorthand flag
+gqlcli query -q "{ users { id name } }"
+```
+
+### Query from File
+
+```bash
+gqlcli query --query-file ./queries/getUser.graphql
+```
+
+### With Variables
+
+```bash
+gqlcli query \
+  --query "query GetUser(\$id: ID!) { user(id: \$id) { id name } }" \
+  --variables '{"id":"123"}'
+
+# Variables from file
+gqlcli query \
+  --query-file ./queries/getUser.graphql \
+  --variables-file ./variables.json
+```
+
+### Named Operations
+
+When a file contains multiple operations:
+
+```bash
+gqlcli query \
+  --query-file ./queries/operations.graphql \
+  --operation "GetUser"
+```
+
+### Save Output to File
+
+```bash
+gqlcli query --query "{ users { id } }" --output results.json
+```
+
+## Executing Mutations
+
+### Basic Mutation
+
+```bash
+gqlcli mutation \
+  --mutation "mutation { createUser(name: \"Alice\") { id } }"
+```
+
+### With Auto-Wrapped Input
+
+The `--input` flag automatically wraps its value as `{"input": {...}}`:
+
+```bash
+gqlcli mutation \
+  --mutation "mutation CreateUser(\$input: CreateUserInput!) { createUser(input: \$input) { id } }" \
+  --input '{"name":"Alice","email":"alice@example.com"}'
+```
+
+### With Explicit Variables
+
+```bash
+gqlcli mutation \
+  --mutation-file ./mutations/createUser.graphql \
+  --variables '{"input":{"name":"Alice"}}'
+```
+
+## Batch Operations
+
+Execute multiple operations in a single request. See [[Batch-Operations]] for the full guide.
+
+```bash
+# Pipe NDJSON from stdin
+printf '{"query":"{ users { id } }"}\n{"query":"{ posts { id } }"}\n' \
+  | gqlcli batch
+
+# With jq filtering per operation
+printf '{"query":"{ users { id status } }","jq":".data.users[] | select(.status == \"active\")"}\n' \
+  | gqlcli batch
+
+# From a file
+gqlcli batch --file operations.ndjson
+```
+
+## Schema Exploration
+
+### List All Types
+
+```bash
+gqlcli types
+
+# Filter by name
+gqlcli types --filter User
+
+# Filter by kind
+gqlcli types --kind OBJECT
+gqlcli types --kind ENUM
+gqlcli types --kind INPUT_OBJECT
+gqlcli types --kind INTERFACE
+gqlcli types --kind UNION
+gqlcli types --kind SCALAR
+```
+
+### Describe a Type
+
+Prints the SDL definition of a type:
+
+```bash
+gqlcli describe User
+gqlcli describe CreateUserInput --args
+gqlcli describe User --args --descriptions
+```
+
+## Output Formats
+
+All commands support the `-f` / `--format` flag. See [[Output-Formats]] for details.
+
+```bash
+gqlcli queries -f json-pretty    # Pretty JSON
+gqlcli queries -f table          # Aligned columns
+gqlcli queries -f toon           # Token-optimized (default)
+gqlcli queries -f llm            # Markdown for LLMs
+gqlcli queries -f compact        # Minimal JSON
+```
+
+## Debug Mode
+
+Print request and response details for troubleshooting:
+
+```bash
+gqlcli query --query "{ users { id } }" --debug
+gqlcli mutation --mutation "..." --debug
+```
+
+## Use Cases
+
+### API Development & Testing
+
+```bash
+# Discover what's available
+gqlcli queries
+gqlcli mutations
+
+# Test a mutation
+gqlcli mutation \
+  --mutation-file ./test/mutations/createUser.graphql \
+  --variables-file ./test/variables.json
+```
+
+### CI/CD Schema Drift Detection
+
+```bash
+# Capture types and compare
+gqlcli types --format json > current-types.json
+git diff previous-types.json current-types.json
+```
+
+### AI / LLM Integration
+
+```bash
+# Get schema for LLM context
+gqlcli queries --desc --format toon
+gqlcli mutations --desc --args --format toon
+
+# Inspect a type before writing a query
+gqlcli describe User --args
+gqlcli types --kind INPUT_OBJECT
+```
+
+For complete flag details, see [[Command-Reference]].
