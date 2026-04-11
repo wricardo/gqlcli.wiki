@@ -29,12 +29,15 @@ gqlcli queries --url https://api.example.com/graphql
 
 ## Documentation
 
-- [[Installation]] — Install via `go install` or build from source
-- [[CLI-Usage]] — Queries, mutations, schema exploration, batch operations
-- [[Configuration]] — Set your endpoint, manage environments, add auth headers
-- [[Output-Formats]] — `toon` (default), `json`, `table`, `llm`, `compact`
-- [[Batch-Operations]] — Run multiple operations at once, pipe with jq
-- [[Command-Reference]] — Full flag reference for every command
+### Using the CLI
+- [[Installation]] — Install the binary or add the library to your project
+- [[CLI-Usage]] — Queries, mutations, schema exploration, and common patterns
+- [[Command-Reference]] — Complete flag reference for every command
+- [[Configuration]] — `.gqlcli.json` environments, auth headers, URL precedence
+- [[Authentication]] — HTTP login/logout flows backed by `.gqlcli.json` environments
+- [[Output-Formats]] — `toon`, `json`, `table`, `llm`, `compact`
+- [[Batch-Operations]] — Execute multiple operations in one request with jq filtering
+- [[Claude-Integration]] — Install the `gqlcli` skill for Claude Code
 
 ## Using gqlcli as a Go library
 
