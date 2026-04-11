@@ -162,7 +162,7 @@ gqlcli describe User --args --descriptions
 
 ## Output Formats
 
-All commands support the `-f` / `--format` flag. See [[Output-Formats]] for details.
+Most commands that print GraphQL results (for example `query`, `mutation`, `queries`, `mutations`, and `types`) support the `-f` / `--format` flag. See [[Output-Formats]] for details.
 
 ```bash
 gqlcli queries -f json-pretty    # Pretty JSON

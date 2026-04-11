@@ -1,6 +1,6 @@
 # Output Formats
 
-All commands accept `-f` / `--format` to control how results are printed. The default format varies by command but is usually `toon`.
+Most result-printing commands (such as `query`, `mutation`, `queries`, `mutations`, and `types`) accept `-f` / `--format` to control how results are printed. The default format varies by command but is usually `toon`.
 
 ## Available Formats
 
@@ -30,7 +30,7 @@ gqlcli query --query "{ users { id name } }" -f json
 
 ### `compact`
 
-Minimal JSON — strips null values and empty fields. Default for `types` command.
+Minimal JSON — the same fields as the regular JSON response, but without indentation. Useful when you want a small payload but still keep the full structure. If you also want to strip null values from the response envelope, use `json`/`json-pretty`, which apply a light cleanup.
 
 ```bash
 gqlcli types -f compact

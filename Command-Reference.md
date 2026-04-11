@@ -2,9 +2,9 @@
 
 Complete flag reference for all `gqlcli` commands.
 
-## Global Flags
+## Common Flags
 
-Available on every command:
+Many commands share a common set of flags:
 
 ```
 -u, --url VALUE       GraphQL endpoint URL
@@ -18,10 +18,12 @@ Available on every command:
                       Options: json, json-pretty, table, compact, toon, llm
                       Default: toon
 
--p, --pretty          Shorthand for --format json-pretty
+-p, --pretty          Pretty-print JSON output (equivalent to -f json-pretty when supported)
 
 -h, --help            Show help for the command
 ```
+
+See each command section below for which of these flags it supports.
 
 ---
 
@@ -73,6 +75,7 @@ gqlcli mutation [flags]
 | `--variables-file PATH` | | Read variables from file |
 | `--operation STRING` | `-o` | Named operation |
 | `--format FORMAT` | `-f` | Output format |
+| `--pretty` | `-p` | Pretty-print JSON output (shorthand for `-f json-pretty`) |
 | `--output FILE` | | Write response to file |
 | `--url URL` | `-u` | GraphQL endpoint |
 | `--env VALUE` | | Environment from .gqlcli.json |
@@ -213,7 +216,7 @@ gqlcli types [flags]
 |------|-------|-------------|
 | `--filter PATTERN` | | Filter by name (substring match) |
 | `--kind KIND` | | Filter by kind: `OBJECT`, `ENUM`, `INPUT_OBJECT`, `SCALAR`, `INTERFACE`, `UNION` |
-| `--format FORMAT` | `-f` | Output format (default: compact) |
+| `--format FORMAT` | `-f` | Output format (default: toon) |
 | `--url URL` | `-u` | GraphQL endpoint |
 | `--env VALUE` | | Environment from .gqlcli.json |
 | `--debug` | `-d` | Enable debug logging |

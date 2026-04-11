@@ -74,11 +74,11 @@ gqlcli queries --env staging --url http://other-host/graphql
 
 ### Multiple .gqlcli.json Files
 
-Each directory can have its own `.gqlcli.json`. `gqlcli` looks for the config file in the current working directory.
+Each directory can have its own `.gqlcli.json`. `gqlcli` looks for the config file only in the **current working directory**; it does not search parent directories or `$HOME`.
 
-This makes it easy to have:
-- A company-wide default in your home directory
-- Per-project configs for different services
+This means you typically choose one of:
+- A single `.gqlcli.json` per project (recommended)
+- A temporary ad‑hoc config in the directory where you are running `gqlcli`
 
 ## Authentication
 

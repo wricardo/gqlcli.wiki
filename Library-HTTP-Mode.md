@@ -122,8 +122,13 @@ registry := gqlcli.NewFormatterRegistry()
 registry.Register("csv", &CSVFormatter{})
 
 cfg := &gqlcli.Config{URL: "...", Format: "toon"}
-builder := gqlcli.NewCLIBuilderWithRegistry(cfg, registry)
-builder.RegisterCommands(app)
+
+// NOTE: The stock CLIBuilder currently constructs its own formatter registry.
+// To make a custom registry the default, either:
+//   - wrap the CLIBuilder and call your formatter directly, or
+//   - open a feature request to support injecting a custom registry.
+_ = registry
+_ = cfg
 ```
 
 ## Custom HTTP Client
@@ -161,3 +166,8 @@ func (c *CachedClient) Execute(ctx context.Context, mode gqlcli.ExecutionMode, o
 | `queries` | List Query fields |
 | `mutations` | List Mutation fields |
 | `types` | List schema types |
+| `describe` | Print SDL definition of a named type |
+| `config` | Manage `.gqlcli.json` environments |
+| `login` | Run a login mutation for an HTTP environment and save the token to `.gqlcli.json` |
+| `logout` | Clear the saved auth header for an HTTP environment |
+| `install-skill` | Install the `gqlcli` Claude Code skill into `~/.claude/skills/gqlcli/` |

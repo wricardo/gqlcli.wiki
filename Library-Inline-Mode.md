@@ -92,12 +92,15 @@ This helps both humans and AI agents understand what went wrong and how to fix t
 | `query` | Execute a query in-process |
 | `mutation` | Execute a mutation in-process |
 | `batch` | Execute multiple NDJSON operations in-process |
-| `describe TYPE` | Print SDL for a type (inline-only) |
+| `describe TYPE` | Print SDL for a type |
 | `types` | List all schema types |
+| `login` | (optional) Authenticate and save a session token when configured with `WithLogin` |
+| `logout` | (optional) Clear the saved session token |
+| `whoami` | (optional) Show information about the current token |
 
 ## `describe` Command
 
-Available only in inline mode. Returns the SDL definition of a named type, useful for agents to explore the schema before constructing queries:
+Returns the SDL definition of a named type, useful for agents to explore the schema before constructing queries. A similar `describe` command also exists in HTTP mode; in inline mode it runs directly against your in-process schema:
 
 ```bash
 myapp describe Query
@@ -165,6 +168,28 @@ input AddBookInput {
 Each Query field is a readable operation. Each Mutation field is a writable operation. `describe` exposes any type's structure on demand.
 
 See [[Example-Application]] for a complete working example using this pattern.
+
+## Authentication and Token Store (Optional)
+
+`InlineCommandSet` can be extended with login/logout/whoami support and a persistent token store:
+
+```go
+ts := gqlcli.NewTokenStore("myapp")
+exec := gqlcli.NewInlineExecutor(execSchema, gqlcli.WithSchemaHints())
+commands := gqlcli.NewInlineCommandSet(exec,
+  gqlcli.WithTokenStore(ts),
+  gqlcli.WithLogin(gqlcli.LoginConfig{
+    Mutation: "mutation Login($email:String!,$password:String!){ login(email:$email,password:$password){ token } }",
+    ExtractToken: func(data map[string]interface{}) (string, error) {
+      // Walk into data to find your token, e.g. data["login"].(map)["token"].(string)
+      // (implementation omitted here for brevity)
+      return "", nil
+    },
+  }),
+)
+```
+
+This wiring adds `login`, `logout`, and `whoami` commands and persists the JWT token at `~/.myapp/token`. You can then use `WithContextEnricher` on the `InlineExecutor` to inject the token into a context for resolvers.
 
 ## Extending Inline Commands
 
