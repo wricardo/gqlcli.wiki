@@ -80,6 +80,8 @@ Domain terms, abbreviations, and concepts used in this project.
 
 ## N
 
+**NamedOperation** — A saved GraphQL query or mutation stored in `.gqlcli.json` under `"operations"`. Includes type, query/mutation string, and optional default variables. Execute with `--op <name>` on the `query` or `mutation` commands. See [[Command-Reference]].
+
 **NDJSON** — Newline-delimited JSON; each line is a complete JSON object. Used in streaming batch transport (`application/x-ndjson`). See [[Batch-Operations]].
 
 ## P

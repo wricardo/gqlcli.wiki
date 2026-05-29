@@ -25,9 +25,18 @@ Create `.gqlcli.json` in your project directory to define named environments. Th
         "Header-Name": "value"
       }
     }
+  },
+  "operations": {
+    "OPERATION_NAME": {
+      "type": "query",
+      "query": "{ ... }",
+      "defaults": { "key": "value" }
+    }
   }
 }
 ```
+
+The `operations` map is optional. See [[Command-Reference#op]] for managing named operations.
 
 ### Full Example
 

@@ -241,6 +241,62 @@ When a query fails validation, gqlcli enriches the error with a compact SDL defi
 
 ---
 
+## Named Operations
+
+**Q: How do I save a query so I don't have to repeat it every time?**
+
+Use `op save`:
+
+```bash
+gqlcli op save --name get-user \
+  --query 'query GetUser($id: ID!) { user(id: $id) { id name email } }' \
+  --defaults '{"id":"default-123"}'
+```
+
+Then execute by name:
+
+```bash
+gqlcli query --op get-user
+gqlcli query --op get-user --variables '{"id":"456"}'   # overrides default
+```
+
+Operations are stored in `.gqlcli.json` under `"operations"`. See [[Command-Reference]].
+
+---
+
+**Q: Can I save mutations too?**
+
+Yes:
+
+```bash
+gqlcli op save --name create-user \
+  --mutation 'mutation CreateUser($input: CreateUserInput!) { createUser(input: $input) { id } }'
+
+gqlcli mutation --op create-user --input '{"name":"Alice"}'
+```
+
+---
+
+**Q: How do I manage saved operations?**
+
+```bash
+gqlcli op list                    # all saved ops
+gqlcli op show --name get-user   # full details + defaults
+gqlcli op delete --name get-user # remove
+```
+
+---
+
+**Q: What happens if I use `--op` with a wrong command type?**
+
+Error. Using a saved mutation with `query` (or vice versa) returns:
+
+```
+operation "create-user" is a mutation, not a query; use the mutation command
+```
+
+---
+
 ## Batch Operations
 
 **Q: What is the `batch` command for?**

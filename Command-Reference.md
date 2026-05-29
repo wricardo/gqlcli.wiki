@@ -42,6 +42,7 @@ gqlcli query [flags] [QUERY]
 | `--variables JSON` | `-v` | Query variables as JSON |
 | `--variables-file PATH` | | Read variables from file |
 | `--operation STRING` | `-o` | Named operation to execute (for multi-op files) |
+| `--op NAME` | | Load saved operation from `.gqlcli.json`; merges its defaults with `--variables` |
 | `--format FORMAT` | `-f` | Output format |
 | `--output FILE` | | Write response to file |
 | `--url URL` | `-u` | GraphQL endpoint |
@@ -54,6 +55,8 @@ gqlcli query [flags] [QUERY]
 gqlcli query -q "{ users { id name } }"
 gqlcli query --query-file ./ops.graphql --operation GetUser
 gqlcli query -q "query GetUser(\$id: ID!) { user(id: \$id) { id } }" -v '{"id":"1"}'
+gqlcli query --op get-user
+gqlcli query --op get-user -v '{"id":"456"}'
 ```
 
 ---
@@ -74,6 +77,7 @@ gqlcli mutation [flags]
 | `--variables JSON` | `-v` | Variables as JSON |
 | `--variables-file PATH` | | Read variables from file |
 | `--operation STRING` | `-o` | Named operation |
+| `--op NAME` | | Load saved operation from `.gqlcli.json`; merges its defaults with `--variables` |
 | `--format FORMAT` | `-f` | Output format |
 | `--pretty` | `-p` | Pretty-print JSON output (shorthand for `-f json-pretty`) |
 | `--output FILE` | | Write response to file |
@@ -87,6 +91,7 @@ gqlcli mutation [flags]
 gqlcli mutation -m "mutation { createUser(name: \"Alice\") { id } }"
 gqlcli mutation -m "mutation Create(\$input: CreateUserInput!) { createUser(input: \$input) { id } }" \
   --input '{"name":"Alice","email":"alice@example.com"}'
+gqlcli mutation --op create-user --input '{"name":"Alice"}'
 ```
 
 ---
@@ -228,6 +233,72 @@ gqlcli types
 gqlcli types --kind OBJECT
 gqlcli types --filter User -f json-pretty
 gqlcli types --kind INPUT_OBJECT --output inputs.json
+```
+
+---
+
+## `op`
+
+Manage named GraphQL operations saved in `.gqlcli.json`. Use `--op <name>` on the `query` or `mutation` commands to execute a saved operation without repeating the query string.
+
+### `op save`
+
+```
+gqlcli op save --name NAME [--query STRING | --mutation STRING] [--defaults JSON]
+```
+
+| Flag | Short | Description |
+|------|-------|-------------|
+| `--name NAME` | `-n` | Operation name (required) |
+| `--query STRING` | | GraphQL query string (sets type=query) |
+| `--mutation STRING` | | GraphQL mutation string (sets type=mutation) |
+| `--defaults JSON` | | Default variables as JSON; merged with `--variables` at execution time |
+
+Exactly one of `--query` or `--mutation` must be provided.
+
+### `op list`
+
+```
+gqlcli op list
+```
+
+Lists all saved operations with name, type, and a truncated body.
+
+### `op show`
+
+```
+gqlcli op show --name NAME
+```
+
+Prints full details of a saved operation: type, full query/mutation string, and defaults.
+
+### `op delete`
+
+```
+gqlcli op delete --name NAME
+```
+
+Removes the named operation from `.gqlcli.json`.
+
+**Examples:**
+
+```bash
+# Save
+gqlcli op save --name get-user \
+  --query 'query GetUser($id: ID!) { user(id: $id) { id name } }' \
+  --defaults '{"id":"default-123"}'
+gqlcli op save --name create-user \
+  --mutation 'mutation CreateUser($input: CreateUserInput!) { createUser(input: $input) { id } }'
+
+# CRUD
+gqlcli op list
+gqlcli op show --name get-user
+gqlcli op delete --name get-user
+
+# Execute
+gqlcli query --op get-user
+gqlcli query --op get-user --variables '{"id":"456"}'   # overrides default
+gqlcli mutation --op create-user --input '{"name":"Alice"}'
 ```
 
 ---
