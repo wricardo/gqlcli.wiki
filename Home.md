@@ -38,6 +38,8 @@ gqlcli queries --url https://api.example.com/graphql
 - [[Output-Formats]] — `toon`, `json`, `table`, `llm`, `compact`
 - [[Batch-Operations]] — Execute multiple operations in one request with jq filtering
 - [[Claude-Integration]] — Install the `gqlcli` skill for Claude Code
+- [[FAQ]] — Common questions and answers
+- [[Glossary]] — Domain terms, abbreviations, and concepts
 
 ## Using gqlcli as a Go library
 
