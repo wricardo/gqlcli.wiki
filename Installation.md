@@ -4,6 +4,18 @@
 
 Pre-built binaries are available for macOS, Linux, and Windows on the [Releases page](https://github.com/wricardo/gqlcli/releases/latest).
 
+**macOS / Linux — one-liner (auto-detects OS and architecture):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/wricardo/gqlcli/main/install.sh | bash
+```
+
+Installs to `/usr/local/bin/gqlcli`. Override with `INSTALL_DIR`:
+
+```bash
+INSTALL_DIR=~/.local/bin curl -fsSL https://raw.githubusercontent.com/wricardo/gqlcli/main/install.sh | bash
+```
+
 ### macOS
 
 **Apple Silicon (M1/M2/M3):**
