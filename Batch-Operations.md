@@ -122,3 +122,19 @@ gqlcli batch --file ops.ndjson --debug
 ```
 
 Prints request and response details for each operation.
+
+
+## HTTP Controls
+
+`batch` supports the same per-request and reliability controls as other HTTP-backed commands:
+
+```bash
+gqlcli batch --file ops.ndjson \
+  -H 'Authorization=Bearer temporary-token' \
+  --timeout 30 \
+  --retry 2 \
+  --retry-delay 1s \
+  --fail-on-graphql-errors
+```
+
+Use `--insecure` for self-signed/internal HTTPS endpoints. `--fail-on-graphql-errors` exits non-zero if any batch response contains a GraphQL `errors` array.

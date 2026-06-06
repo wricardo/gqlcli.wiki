@@ -37,3 +37,27 @@ When talking to a remote GraphQL server over HTTP, `gqlcli` introspects the sche
 The exact wording of the error (and presence of a `code` extension) depends on the upstream server, but when a `schemaHint` is available it is printed after the error message, similar to inline mode.
 
 Schema hints help both humans and AI agents self‑correct queries without a separate `describe` call.
+
+
+## Exit Behavior for GraphQL Errors
+
+By default, gqlcli prints GraphQL `errors` in the selected output format. For scripts and CI, add `--fail-on-graphql-errors` to exit non-zero whenever a response contains an `errors` array, even if the HTTP status is 200:
+
+```bash
+gqlcli query --query-file ./check.graphql --fail-on-graphql-errors
+gqlcli batch --file checks.ndjson --fail-on-graphql-errors
+```
+
+Transport-level failures such as connection errors, timeouts, and non-success HTTP responses still return errors. Use `--retry`, `--retry-delay`, and `--timeout` to make automation more resilient.
+
+## Response Metadata for Debugging
+
+When diagnosing auth, rate limits, or upstream routing, opt into response metadata:
+
+```bash
+gqlcli query '{ viewer { id } }' --include-headers
+gqlcli query '{ viewer { id } }' --dump-headers headers.txt
+gqlcli query '{ viewer { id } }' --metadata status-code --metadata header:X-Request-Id
+```
+
+Metadata is not included by default, so `--format json` remains machine-parseable unless you request metadata output explicitly.

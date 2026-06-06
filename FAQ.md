@@ -75,7 +75,7 @@ See [[Configuration]].
 
 **Q: How do I add custom HTTP headers?**
 
-Add them to `.gqlcli.json` under the environment's `headers` object. There is no `-H` flag — headers are config-only. See [[Configuration]].
+Add stable headers to `.gqlcli.json` under the environment's `headers` object, or pass one-off headers with repeatable `--header/-H KEY=VALUE`. CLI headers override environment headers. See [[Configuration]].
 
 ---
 
@@ -107,6 +107,20 @@ gqlcli logout --env prod
 ```
 
 See [[Authentication]].
+
+---
+
+## Queries, Mutations & Subscriptions
+
+**Q: Can I stream GraphQL subscriptions?**
+
+Yes. Use `gqlcli subscribe`, which speaks the `graphql-transport-ws` WebSocket protocol and prints NDJSON event envelopes:
+
+```bash
+gqlcli subscribe 'subscription { messageAdded { id text } }'
+```
+
+HTTP(S) endpoint URLs are mapped to WS(S). See [[Subscriptions]].
 
 ---
 
@@ -169,6 +183,46 @@ gqlcli query --query-file ./operations.graphql --operation GetUser
 ```
 
 See [[Command-Reference]].
+
+---
+
+## HTTP, CI, and Debugging
+
+**Q: How do I make gqlcli fail in CI when GraphQL returns errors?**
+
+Use `--fail-on-graphql-errors`:
+
+```bash
+gqlcli query --query-file ./check.graphql --fail-on-graphql-errors
+```
+
+---
+
+**Q: How do I set timeouts and retries?**
+
+```bash
+gqlcli query '{ health }' --timeout 10 --retry 3 --retry-delay 500ms
+```
+
+---
+
+**Q: How do I inspect response headers or status codes?**
+
+```bash
+gqlcli query '{ viewer { id } }' --include-headers
+gqlcli query '{ viewer { id } }' --dump-headers headers.txt
+gqlcli query '{ viewer { id } }' --metadata status-code --metadata header:X-Request-Id
+```
+
+---
+
+**Q: Can I connect to a self-signed/internal HTTPS endpoint?**
+
+Yes, use `--insecure` when you explicitly want to skip TLS certificate verification:
+
+```bash
+gqlcli queries --url https://localhost:8443/graphql --insecure
+```
 
 ---
 

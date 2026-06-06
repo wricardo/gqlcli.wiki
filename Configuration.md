@@ -36,7 +36,7 @@ Create `.gqlcli.json` in your project directory to define named environments. Th
 }
 ```
 
-The `operations` map is optional. See [[Command-Reference#op]] for managing named operations.
+The `operations` map is optional. See [[Command-Reference#op]] for managing named operations. Query and mutation operations can be saved with `gqlcli op save`; subscription operations can be stored manually with `"type": "subscription"` and `"query"` or `"subscription"` content for use with `gqlcli subscribe --op NAME`.
 
 ### Full Example
 
@@ -128,7 +128,21 @@ When multiple URL sources are provided, higher items win:
 | 2 | Named environment in `.gqlcli.json` |
 | 1 (lowest) | Default `http://localhost:8080/graphql` |
 
-## Debug Mode
+## HTTP Controls and Debug Mode
+
+In addition to URL and headers, HTTP-backed commands accept transport controls:
+
+```bash
+gqlcli query '{ health }' --timeout 10 --retry 3 --retry-delay 500ms
+gqlcli query --query-file ./ci-check.graphql --fail-on-graphql-errors
+gqlcli queries --url https://localhost:8443/graphql --insecure
+```
+
+- `--timeout SECONDS` bounds the request.
+- `--retry N` retries transient connection failures, HTTP 408/429, and 5xx responses.
+- `--retry-delay DURATION` sets the delay between retries, for example `500ms` or `2s`.
+- `--fail-on-graphql-errors` exits non-zero when the response has an `errors` array.
+- `--insecure` skips TLS certificate verification for self-signed/internal endpoints.
 
 Log all HTTP requests and responses:
 

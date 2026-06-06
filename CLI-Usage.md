@@ -1,6 +1,6 @@
 # CLI Usage
 
-`gqlcli` is a command-line client for any GraphQL API. It connects over HTTP and lets you discover operations, execute queries and mutations, and explore the schema.
+`gqlcli` is a command-line client for any GraphQL API. It connects over HTTP/WebSocket and lets you discover operations, execute queries and mutations, stream subscriptions, and explore the schema.
 
 ## Connecting to a Server
 
@@ -19,6 +19,34 @@ gqlcli queries
 ```
 
 For managing multiple environments, see [[Configuration]].
+
+## Per-Request Headers and HTTP Controls
+
+Most HTTP-backed commands support curl-style transport flags:
+
+```bash
+# One-off headers; CLI headers override headers from .gqlcli.json
+gqlcli query '{ viewer { id } }' --env prod \
+  -H 'Authorization=Bearer temporary-token' \
+  -H 'X-Tenant=acme'
+
+# Timeout and retry controls for scripts/CI
+gqlcli query '{ health }' --timeout 10 --retry 3 --retry-delay 500ms
+
+# Fail non-zero if the GraphQL response contains an errors array
+gqlcli query --query-file ./checks.graphql --fail-on-graphql-errors
+
+# Internal/self-signed TLS endpoints
+gqlcli queries --url https://localhost:8443/graphql --insecure
+```
+
+To inspect response metadata without changing the GraphQL request:
+
+```bash
+gqlcli query '{ viewer { id } }' --include-headers
+gqlcli query '{ viewer { id } }' --dump-headers headers.txt -f json
+gqlcli query '{ viewer { id } }' --metadata status-code --metadata header:X-Request-Id
+```
 
 ## Discovering Operations
 
@@ -113,6 +141,29 @@ gqlcli mutation \
   --mutation-file ./mutations/createUser.graphql \
   --variables '{"input":{"name":"Alice"}}'
 ```
+
+
+## Subscriptions
+
+Use `subscribe` to stream GraphQL subscription events over the `graphql-transport-ws` WebSocket protocol. See [[Subscriptions]] for the full guide.
+
+```bash
+# Inline subscription
+gqlcli subscribe 'subscription { messageAdded { id text } }'
+
+# Subscription from file with variables
+gqlcli subscribe \
+  --subscription-file ./subscriptions/messages.graphql \
+  --variables-file ./variables.json
+
+# Named operation in a multi-operation document
+gqlcli subscribe \
+  --subscription 'subscription WatchRoom($room: ID!) { messageAdded(room: $room) { id text } }' \
+  --variables '{"room":"general"}' \
+  --operation WatchRoom
+```
+
+Output is NDJSON: each line is a `next`, `error`, or `complete` envelope. Press Ctrl-C to cancel cleanly.
 
 ## Batch Operations
 

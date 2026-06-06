@@ -40,6 +40,18 @@ gqlcli queries --env prod
 
 For more on `.gqlcli.json`, see [[Configuration]].
 
+## One-Off Auth Headers
+
+Use `--header/-H` when you need a temporary token, tenant override, trace ID, or preview header without editing `.gqlcli.json`:
+
+```bash
+gqlcli query '{ viewer { id } }' --env prod \
+  -H 'Authorization=Bearer temporary-token' \
+  -H 'X-Request-Id=debug-123'
+```
+
+For persistent credentials, prefer `.gqlcli.json` or `gqlcli login`.
+
 ## `gqlcli login` — HTTP Login Flow
 
 The `login` command runs a GraphQL mutation against an environment, extracts a token from the response, and writes it into that environment's headers in `.gqlcli.json`.
@@ -125,7 +137,7 @@ Precedence for URL selection (highest wins):
 3. `.gqlcli.json` environment URL
 4. Built-in default (`http://localhost:8080/graphql`)
 
-Headers always come from `.gqlcli.json` for the selected environment, regardless of how the URL is chosen.
+Headers come from `.gqlcli.json` for the selected environment and can be overridden per request with repeatable `--header/-H KEY=VALUE` flags. CLI-provided headers win over environment headers with the same key.
 
 ## Inline Mode Authentication (Library)
 

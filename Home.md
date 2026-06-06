@@ -20,6 +20,9 @@ gqlcli mutation \
   --mutation 'mutation CreateUser($input: CreateUserInput!) { createUser(input: $input) { id } }' \
   --input '{"name":"Alice","email":"alice@example.com"}'
 
+# Stream subscription events
+gqlcli subscribe 'subscription { messageAdded { id text } }'
+
 # Explore a type
 gqlcli describe User --args
 
@@ -37,6 +40,7 @@ gqlcli queries --url https://api.example.com/graphql
 - [[Authentication]] — HTTP login/logout flows backed by `.gqlcli.json` environments
 - [[Output-Formats]] — `toon`, `json`, `table`, `llm`, `compact`
 - [[Batch-Operations]] — Execute multiple operations in one request with jq filtering
+- [[Subscriptions]] — Stream GraphQL subscription events over WebSocket
 - [[Claude-Integration]] — Install the `gqlcli` skill for Claude Code
 - [[FAQ]] — Common questions and answers
 - [[Glossary]] — Domain terms, abbreviations, and concepts
