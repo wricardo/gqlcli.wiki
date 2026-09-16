@@ -133,6 +133,7 @@ gqlcli queries           # list all
 gqlcli queries --desc    # with descriptions
 gqlcli queries --args    # with argument types
 gqlcli queries --filter user   # filter by name
+gqlcli queries --filter user --args --depth 1  # also expand referenced return/input types
 ```
 
 See [[CLI-Usage]].

@@ -65,9 +65,14 @@ gqlcli queries --args
 # Filter by name (case-insensitive substring match)
 gqlcli queries --filter user
 gqlcli mutations --filter campaign
+
+# Expand referenced non-scalar arg/return types too (one command instead of a
+# queries/mutations + describe round-trip)
+gqlcli queries --filter user --args --depth 1
+gqlcli mutations --filter campaign --args --depth 1
 ```
 
-These commands show the schema's root `Query` and `Mutation` fields without needing to know the schema upfront.
+These commands show the schema's root `Query` and `Mutation` fields without needing to know the schema upfront. `--depth` follows only the filtered fields' referenced types, same recursion rules as `describe --depth` (0 = none, N = N levels deep).
 
 ## Executing Queries
 

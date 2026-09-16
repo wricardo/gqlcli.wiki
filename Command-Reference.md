@@ -218,7 +218,8 @@ gqlcli queries [flags]
 | `--desc` | | Include field descriptions |
 | `--args` | | Include field arguments with types |
 | `--filter PATTERN` | | Filter by name (case-insensitive substring) |
-| `--format FORMAT` | `-f` | Output format (default: toon) |
+| `--depth N` | | Recursively include referenced non-scalar return/arg types up to N levels (0 = none) |
+| `--format FORMAT` | `-f` | Output format (default: toon); ignored when `--depth` > 0 |
 | `--url URL` | `-u` | GraphQL endpoint |
 | `--header KEY=VALUE` | `-H` | Per-request HTTP header; repeatable |
 | `--timeout SECONDS` | | Request timeout |
@@ -235,6 +236,7 @@ gqlcli queries [flags]
 gqlcli queries
 gqlcli queries --desc --args
 gqlcli queries --filter user -f table
+gqlcli queries --filter user --args --depth 1
 ```
 
 ---
@@ -252,7 +254,8 @@ gqlcli mutations [flags]
 | `--desc` | | Include field descriptions |
 | `--args` | | Include field arguments with types |
 | `--filter PATTERN` | | Filter by name (case-insensitive substring) |
-| `--format FORMAT` | `-f` | Output format (default: toon) |
+| `--depth N` | | Recursively include referenced non-scalar arg/input types up to N levels (0 = none) |
+| `--format FORMAT` | `-f` | Output format (default: toon); ignored when `--depth` > 0 |
 | `--url URL` | `-u` | GraphQL endpoint |
 | `--header KEY=VALUE` | `-H` | Per-request HTTP header; repeatable |
 | `--timeout SECONDS` | | Request timeout |
@@ -268,6 +271,7 @@ gqlcli mutations [flags]
 ```bash
 gqlcli mutations
 gqlcli mutations --filter create --args
+gqlcli mutations --filter create --args --depth 1
 ```
 
 ---
