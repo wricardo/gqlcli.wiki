@@ -60,6 +60,7 @@ gqlcli query [flags] [QUERY]
 | `--operation STRING` | `-o` | Named operation to execute (for multi-op files) |
 | `--op NAME` | | Load saved operation from `.gqlcli.json`; merges its defaults with `--variables` |
 | `--format FORMAT` | `-f` | Output format |
+| `--jq EXPR` | | Apply built-in jq to the response envelope (start from `.data`); skipped on error so the raw error stays visible |
 | `--output FILE` | | Write response to file |
 | `--header KEY=VALUE` | `-H` | Per-request HTTP header; repeatable |
 | `--include-headers` | `-i` | Include response status line and headers before body |
@@ -82,6 +83,7 @@ gqlcli query --query-file ./ops.graphql --operation GetUser
 gqlcli query -q "query GetUser(\$id: ID!) { user(id: \$id) { id } }" -v '{"id":"1"}'
 gqlcli query --op get-user
 gqlcli query --op get-user -v '{"id":"456"}'
+gqlcli query -q "{ users { id name } }" --jq '.data.users[].name'
 ```
 
 ---
@@ -104,6 +106,7 @@ gqlcli mutation [flags]
 | `--operation STRING` | `-o` | Named operation |
 | `--op NAME` | | Load saved operation from `.gqlcli.json`; merges its defaults with `--variables` |
 | `--format FORMAT` | `-f` | Output format |
+| `--jq EXPR` | | Apply built-in jq to the response envelope (start from `.data`); skipped on error so the raw error stays visible |
 | `--pretty` | `-p` | Pretty-print JSON output (shorthand for `-f json-pretty`) |
 | `--output FILE` | | Write response to file |
 | `--header KEY=VALUE` | `-H` | Per-request HTTP header; repeatable |
@@ -126,6 +129,7 @@ gqlcli mutation -m "mutation { createUser(name: \"Alice\") { id } }"
 gqlcli mutation -m "mutation Create(\$input: CreateUserInput!) { createUser(input: \$input) { id } }" \
   --input '{"name":"Alice","email":"alice@example.com"}'
 gqlcli mutation --op create-user --input '{"name":"Alice"}'
+gqlcli mutation -m '...' --jq '.data.createUser.id'
 ```
 
 ---

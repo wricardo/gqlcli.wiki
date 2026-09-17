@@ -120,6 +120,18 @@ gqlcli query \
 gqlcli query --query "{ users { id } }" --output results.json
 ```
 
+### Built-in jq Filtering
+
+`--jq` applies a jq expression (no external `jq` binary needed) to the full response envelope,
+so start expressions from `.data`. It only runs when the operation succeeds — on a GraphQL or
+transport error, the raw error output is shown untouched by jq, so a jq expression written for
+the success shape never hides a failure.
+
+```bash
+gqlcli query "{ users { id name } }" --jq '.data.users[].name'
+gqlcli query "{ users { id } }" --jq '.data.users | length'
+```
+
 ## Executing Mutations
 
 ### Basic Mutation
@@ -145,6 +157,15 @@ gqlcli mutation \
 gqlcli mutation \
   --mutation-file ./mutations/createUser.graphql \
   --variables '{"input":{"name":"Alice"}}'
+```
+
+### Built-in jq Filtering
+
+Same `--jq` support as `query` — skipped on error so the raw error stays visible:
+
+```bash
+gqlcli mutation --mutation-file ./mutations/createUser.graphql \
+  --input '{"name":"Alice"}' --jq '.data.createUser.id'
 ```
 
 

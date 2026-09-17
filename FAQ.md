@@ -395,6 +395,22 @@ See [[Batch-Operations]].
 
 ---
 
+**Q: Can I apply jq to a single `query`/`mutation` without piping to an external `jq`?**
+
+Yes — `--jq` on `query` and `mutation` runs a built-in jq (same engine batch uses) against the
+full response envelope (start from `.data`). It only runs on success: a GraphQL or transport
+error prints the raw error instead, untouched by jq, so a jq expression written for the success
+shape can't hide a failure.
+
+```bash
+gqlcli query "{ users { id name } }" --jq '.data.users[].name'
+gqlcli mutation --mutation-file create.graphql --input '{"name":"Alice"}' --jq '.data.createUser.id'
+```
+
+See [[CLI-Usage]].
+
+---
+
 **Q: Can I pipe query results into batch mutations?**
 
 Yes — a common pattern:
