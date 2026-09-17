@@ -123,13 +123,16 @@ gqlcli login --env prod \
 With credentials saved, every subsequent `gqlcli` command against that environment (`query`,
 `mutation`, `queries`, `batch`, ...) checks the saved token before making its request:
 
-1. Decode the token as a JWT (unverified — no signature check, just reading claims) and read its
-   `exp` claim.
-2. If `exp` is in the past, re-run the saved login mutation with the saved credentials, extract a
+1. If the header is missing or empty (deleted via `logout`, or a fresh checkout of
+   `.gqlcli.json`), skip straight to re-login below.
+2. Otherwise decode the token as a JWT (unverified — no signature check, just reading claims)
+   and read its `exp` claim.
+3. If `exp` is in the past, re-run the saved login mutation with the saved credentials, extract a
    fresh token from the response, update the header for the current command, and persist the new
    token back into `.gqlcli.json`.
-3. If the token isn't a JWT, has no `exp` claim, is still valid, or no credentials were saved —
-   nothing happens; the existing header is used as-is, exactly like before `--save-creds` existed.
+4. If a present token isn't a JWT, has no `exp` claim, is still valid, or no credentials were
+   saved — nothing happens; the existing header is used as-is, exactly like before `--save-creds`
+   existed.
 
 This is why `--token-path`/`--mutation` alone (without `--save-creds`) do **not** get automatic
 re-login: there is no safe way to re-authenticate without the original credentials.
